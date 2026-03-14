@@ -11,11 +11,10 @@
 mod constants;
 mod cube;
 mod cube_moves;
+mod moves;
 mod solver;
 mod tree;
 mod ui;
-
-use crate::ui::ui::run_gui;
 
 use tree::*;
 use crate::cube::Cube;

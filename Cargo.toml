@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-bevy = "0.15"
+bevy = { version = "0.15", default-features = false, features = ["animation", "bevy_asset", "bevy_core_pipeline", "bevy_pbr", "bevy_render", "bevy_scene", "bevy_sprite", "bevy_state", "bevy_text", "bevy_ui", "bevy_window", "bevy_winit", "default_font", "multi_threaded", "png", "tonemapping_luts", "x11"] }
 bevy_egui = "0.31"
 bevy_mod_picking = "0.20.1"
 bincode = "1.3"

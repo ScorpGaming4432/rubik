@@ -1,12 +1,5 @@
 //! Global constants for the Rubik's cube solver.
 
-pub mod cube {
-    pub const NUM_CORNERS: usize = 8;
-    pub const NUM_EDGES: usize = 12;
-    pub const CORNER_ORIENTATIONS: u8 = 3;
-    pub const EDGE_ORIENTATIONS: u8 = 2;
-}
-
 pub mod solver {
     pub const MAX_SEARCH_DEPTH: usize = 20;
 }
