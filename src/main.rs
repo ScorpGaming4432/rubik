@@ -1,9 +1,21 @@
+//! Rubik's Cube Solver
+//!
+//! A command-line tool for solving Rubik's cube using IDA* search with precomputed heuristics.
+//!
+//! Usage:
+//! - `cargo run -- solve "R U R' U'"` - Solve a scramble
+//! - `cargo run -- solve-state '{"c_pos":[...],...}'` - Solve from JSON state
+//! - `cargo run -- gui` - Launch 3D GUI
+//! - `cargo run -- 6` - Generate heuristic tree to depth 6
+
+mod constants;
 mod cube;
-// mod gpu;
-mod moves;
+mod cube_moves;
 mod solver;
 mod tree;
 mod ui;
+
+use crate::ui::ui::run_gui;
 
 use tree::*;
 use crate::cube::Cube;

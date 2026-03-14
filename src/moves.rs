@@ -1,20 +1,26 @@
-// src/moves.rs
+//! Move representation and parsing for Rubik's cube.
+//!
+//! Moves are encoded as a single byte with bitmasking:
+//! - Top 2 bits: rotation type (0=CW, 1=CCW, 2=180°)
+//! - Lower 6 bits: face identifier (U=1, R=2, F=4, D=8, L=16, B=32)
+//!
+//! Example: U = 0b00_000001 (CW on U face), U' = 0b01_000001 (CCW on U face)
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Move(pub u8);
 
 // --- Rotation bits (top 2 bits) ---
-const ROT_CW: u8 = 0b00 << 6;
-const ROT_CCW: u8 = 0b01 << 6;
-const ROT_HT: u8 = 0b10 << 6;
+const ROT_CW: u8 = 0b00 << 6;  // 0x00
+const ROT_CCW: u8 = 0b01 << 6; // 0x40
+const ROT_HT: u8 = 0b10 << 6;  // 0x80
 
 // --- Face bits (lower 6 bits) ---
-const FACE_U: u8 = 0b000001;
-const FACE_R: u8 = 0b000010;
-const FACE_F: u8 = 0b000100;
-const FACE_D: u8 = 0b001000;
-const FACE_L: u8 = 0b010000;
-const FACE_B: u8 = 0b100000;
+const FACE_U: u8 = 0b000001; // Up
+const FACE_R: u8 = 0b000010; // Right
+const FACE_F: u8 = 0b000100; // Front
+const FACE_D: u8 = 0b001000; // Down
+const FACE_L: u8 = 0b010000; // Left
+const FACE_B: u8 = 0b100000; // Back
 
 // --- Public move constants ---
 pub const U: Move = Move(ROT_CW | FACE_U);

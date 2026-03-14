@@ -1,4 +1,7 @@
-// src/tree.rs
+//! Precomputed heuristic tree for IDA* search.
+//!
+//! The tree maps cube states to their minimum solve depth, used as an admissible heuristic
+//! to prune the search space in the solver.
 
 use crate::cube::Cube;
 use crate::moves::*;

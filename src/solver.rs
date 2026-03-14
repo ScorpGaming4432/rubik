@@ -5,7 +5,7 @@ use crate::moves::{parse_scramble, Move, U, UP, U2, R, RP, R2, F, FP, F2, D, DP,
 use crate::tree::Tree;
 use std::collections::HashSet;
 
-const MAX_SEARCH_DEPTH: usize = 20; // Limit to prevent infinite loops
+use crate::constants::solver::MAX_SEARCH_DEPTH;
 
 pub fn solve_cube(scramble_str: &str, tree: &Tree) -> Option<Vec<Move>> {
     let scramble = parse_scramble(scramble_str)?;
@@ -28,6 +28,8 @@ fn ida_star(start: Cube, tree: &Tree) -> Option<Vec<Move>> {
     }
 
     for depth in 1..=MAX_SEARCH_DEPTH {
+        // In IDA*, we reset the visited set for each depth level to allow
+        // revisiting states at different depths while preventing cycles within a single search path.
         let mut visited = HashSet::new();
         if let Some(path) = dfs(&start, &solved, depth, &mut visited, tree, &mut vec![]) {
             return Some(path);
@@ -55,19 +57,8 @@ fn dfs(current: &Cube, goal: &Cube, depth: usize, visited: &mut HashSet<Cube>, t
     let moves = [U, UP, U2, R, RP, R2, F, FP, F2, D, DP, D2, L, LP, L2, B, BP, B2];
 
     for &mv in &moves {
-        // Skip inverse of last move
-        if let Some(&last) = path.last() {
-            if mv == last.inverse() {
-                continue;
-            }
-        }
-        // Skip same face as last two moves
-        if path.len() >= 2 {
-            let last1 = path[path.len() - 1];
-            let last2 = path[path.len() - 2];
-            if last1.face() == last2.face() && mv.face() == last1.face() {
-                continue;
-            }
+        if !is_valid_next_move(mv, path) {
+            continue;
         }
 
         let mut next = *current;
@@ -83,4 +74,26 @@ fn dfs(current: &Cube, goal: &Cube, depth: usize, visited: &mut HashSet<Cube>, t
 
     visited.remove(current);
     None
+}
+
+/// Check if a move is valid as the next move in the path.
+/// Pruning rules: avoid inverse of last move, avoid same face three times in a row.
+fn is_valid_next_move(next_move: Move, path: &[Move]) -> bool {
+    // Skip inverse of last move
+    if let Some(&prev_move) = path.last() {
+        if next_move == prev_move.inverse() {
+            return false;
+        }
+    }
+
+    // Skip same face three times in a row
+    if path.len() >= 2 {
+        let prev_move = path[path.len() - 1];
+        let prev_prev_move = path[path.len() - 2];
+        if prev_move.face() == prev_prev_move.face() && next_move.face() == prev_move.face() {
+            return false;
+        }
+    }
+
+    true
 }
