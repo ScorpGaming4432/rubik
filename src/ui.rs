@@ -1,5 +1,7 @@
 // use crate::gui::cube::*;
 use bevy::prelude::*;
+use bevy::asset::RenderAssetUsages;
+use bevy::render::mesh::{Indices, PrimitiveTopology};
 use bevy_egui::{egui, EguiContexts};
 use rand::prelude::*;
 #[derive(Event, Default)]
@@ -94,7 +96,133 @@ pub fn game_ui(
     });
 }
 
-fn setup(mut commands: Commands) {
+#[derive(Component)]
+pub struct CubeRoot;
+
+fn make_cube_mesh(size: f32) -> Mesh {
+    let half = size / 2.0;
+
+    let positions: Vec<[f32; 3]> = vec![
+        // +X
+        [half, -half, -half],
+        [half, half, -half],
+        [half, half, half],
+        [half, -half, half],
+        // -X
+        [-half, -half, half],
+        [-half, half, half],
+        [-half, half, -half],
+        [-half, -half, -half],
+        // +Y
+        [-half, half, -half],
+        [-half, half, half],
+        [half, half, half],
+        [half, half, -half],
+        // -Y
+        [-half, -half, half],
+        [-half, -half, -half],
+        [half, -half, -half],
+        [half, -half, half],
+        // +Z
+        [-half, -half, half],
+        [half, -half, half],
+        [half, half, half],
+        [-half, half, half],
+        // -Z
+        [half, -half, -half],
+        [-half, -half, -half],
+        [-half, half, -half],
+        [half, half, -half],
+    ];
+
+    let normals: Vec<[f32; 3]> = vec![
+        // +X
+        [1.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0],
+        // -X
+        [-1.0, 0.0, 0.0],
+        [-1.0, 0.0, 0.0],
+        [-1.0, 0.0, 0.0],
+        [-1.0, 0.0, 0.0],
+        // +Y
+        [0.0, 1.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 1.0, 0.0],
+        // -Y
+        [0.0, -1.0, 0.0],
+        [0.0, -1.0, 0.0],
+        [0.0, -1.0, 0.0],
+        [0.0, -1.0, 0.0],
+        // +Z
+        [0.0, 0.0, 1.0],
+        [0.0, 0.0, 1.0],
+        [0.0, 0.0, 1.0],
+        [0.0, 0.0, 1.0],
+        // -Z
+        [0.0, 0.0, -1.0],
+        [0.0, 0.0, -1.0],
+        [0.0, 0.0, -1.0],
+        [0.0, 0.0, -1.0],
+    ];
+
+    let uvs: Vec<[f32; 2]> = vec![
+        // +X
+        [0.0, 0.0],
+        [0.0, 1.0],
+        [1.0, 1.0],
+        [1.0, 0.0],
+        // -X
+        [0.0, 0.0],
+        [0.0, 1.0],
+        [1.0, 1.0],
+        [1.0, 0.0],
+        // +Y
+        [0.0, 0.0],
+        [0.0, 1.0],
+        [1.0, 1.0],
+        [1.0, 0.0],
+        // -Y
+        [0.0, 0.0],
+        [0.0, 1.0],
+        [1.0, 1.0],
+        [1.0, 0.0],
+        // +Z
+        [0.0, 0.0],
+        [0.0, 1.0],
+        [1.0, 1.0],
+        [1.0, 0.0],
+        // -Z
+        [0.0, 0.0],
+        [0.0, 1.0],
+        [1.0, 1.0],
+        [1.0, 0.0],
+    ];
+
+    let indices: Vec<u32> = vec![
+        0, 1, 2, 0, 2, 3,       // +X
+        4, 5, 6, 4, 6, 7,       // -X
+        8, 9, 10, 8, 10, 11,    // +Y
+        12, 13, 14, 12, 14, 15, // -Y
+        16, 17, 18, 16, 18, 19, // +Z
+        20, 21, 22, 20, 22, 23, // -Z
+    ];
+
+    let mut mesh = Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::default());
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh.insert_indices(Indices::U32(indices));
+    mesh
+}
+
+fn setup(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
     // Camera
     commands.spawn((
         Camera3d::default(),
@@ -112,12 +240,50 @@ fn setup(mut commands: Commands) {
         Transform::from_xyz(4.0, 8.0, 4.0),
         GlobalTransform::default(),
     ));
+
+    // Create a simple 3x3x3 cube assembly
+    let cube_mesh = meshes.add(make_cube_mesh(0.9));
+    let cube_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.9, 0.9, 0.9),
+        ..default()
+    });
+
+    let root = commands
+        .spawn((
+            CubeRoot,
+            Transform::default(),
+            GlobalTransform::default(),
+            Visibility::default(),
+            InheritedVisibility::default(),
+        ))
+        .id();
+
+    let spacing = 1.05;
+    for x in -1..=1 {
+        for y in -1..=1 {
+            for z in -1..=1 {
+                commands.entity(root).with_children(|parent| {
+                    parent.spawn((
+                        Mesh3d(cube_mesh.clone()),
+                        MeshMaterial3d(cube_mat.clone()),
+                        Transform::from_xyz(
+                            x as f32 * spacing,
+                            y as f32 * spacing,
+                            z as f32 * spacing,
+                        ),
+                        GlobalTransform::default(),
+                    ));
+                });
+            }
+        }
+    }
 }
 
 
 fn handle_scramble(
     mut events: EventReader<ScrambleEvent>,
     mut cube_state: ResMut<CubeState>,
+    mut query: Query<&mut Transform, With<CubeRoot>>,
 ) {
     for _ in events.read() {
         let mut rng = thread_rng();
@@ -133,15 +299,25 @@ fn handle_scramble(
             let mv = moves[rng.gen_range(0..moves.len())];
             cube_state.0.apply_move(mv);
         }
+
+        if let Ok(mut transform) = query.get_single_mut() {
+            // Rotate the whole cube randomly so you can see something change.
+            transform.rotation = Quat::from_rotation_y(rng.gen_range(0.0..std::f32::consts::TAU))
+                * Quat::from_rotation_x(rng.gen_range(0.0..std::f32::consts::TAU));
+        }
     }
 }
 
 fn handle_reset(
     mut events: EventReader<ResetEvent>,
     mut cube_state: ResMut<CubeState>,
+    mut query: Query<&mut Transform, With<CubeRoot>>,
 ) {
     for _ in events.read() {
         cube_state.0 = crate::cube::Cube::solved();
+        if let Ok(mut transform) = query.get_single_mut() {
+            transform.rotation = Quat::IDENTITY;
+        }
     }
 }
 
