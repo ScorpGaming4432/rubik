@@ -13,9 +13,8 @@ mod cube;
 mod cube_moves;
 mod solver;
 mod tree;
+mod moves;
 mod ui;
-
-use crate::ui::ui::run_gui;
 
 use tree::*;
 use crate::cube::Cube;
