@@ -9,8 +9,8 @@
 //! Standard corner numbering: UFL(0), URF(1), UBR(2), ULB(3), DFL(4), DRF(5), DBR(6), DLB(7)
 //! Standard edge numbering: UF(0), UR(1), UB(2), UL(3), DF(4), DR(5), DB(6), DL(7), FR(8), FL(9), BR(10), BL(11)
 
-use crate::moves::Move;
 use crate::cube_moves::get_move_transform;
+use crate::moves::Move;
 use bytemuck::{Pod, Zeroable};
 use serde::{Deserialize, Serialize};
 
@@ -38,7 +38,11 @@ impl Cube {
         self.apply_changes(&transform.corners, &transform.edges);
     }
 
-    fn apply_changes(&mut self, c_changes: &[(usize, usize, u8)], e_changes: &[(usize, usize, u8)]) {
+    fn apply_changes(
+        &mut self,
+        c_changes: &[(usize, usize, u8)],
+        e_changes: &[(usize, usize, u8)],
+    ) {
         let mut new_c_pos = self.c_pos;
         let mut new_c_orient = self.c_orient;
         for &(from, to, add) in c_changes {
@@ -57,6 +61,4 @@ impl Cube {
         self.e_pos = new_e_pos;
         self.e_orient = new_e_orient;
     }
-
-
 }

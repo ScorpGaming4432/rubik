@@ -11,13 +11,13 @@
 mod constants;
 mod cube;
 mod cube_moves;
+mod moves;
 mod solver;
 mod tree;
-mod moves;
 mod ui;
 
-use tree::*;
 use crate::cube::Cube;
+use tree::*;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -37,7 +37,14 @@ fn main() {
         });
         match solver::solve_cube(scramble, &tree) {
             Some(solution) => {
-                println!("Solution: {}", solution.iter().map(|m| format!("{:?}", m)).collect::<Vec<_>>().join(" "));
+                println!(
+                    "Solution: {}",
+                    solution
+                        .iter()
+                        .map(|m| format!("{:?}", m))
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                );
             }
             None => {
                 println!("No solution found within depth limit.");
@@ -63,7 +70,14 @@ fn main() {
         });
         match solver::solve_cube_from_state(scrambled, &tree) {
             Some(solution) => {
-                println!("Solution: {}", solution.iter().map(|m| format!("{:?}", m)).collect::<Vec<_>>().join(" "));
+                println!(
+                    "Solution: {}",
+                    solution
+                        .iter()
+                        .map(|m| format!("{:?}", m))
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                );
             }
             None => {
                 println!("No solution found within depth limit.");
@@ -77,11 +91,7 @@ fn main() {
         return;
     }
 
-    let max_depth: usize = args
-        .iter()
-        .nth(1)
-        .and_then(|s| s.parse().ok())
-        .unwrap_or(4);
+    let max_depth: usize = args.iter().nth(1).and_then(|s| s.parse().ok()).unwrap_or(4);
 
     let tree = load_tree().unwrap_or_else(|| {
         println!("Generating tree with max depth {}...", max_depth);

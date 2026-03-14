@@ -1,7 +1,7 @@
+use crate::constants::ui::{CAMERA_ZOOM_SPEED, CUBE_PIECE_SIZE, DEFAULT_ROTATE_SPEED};
+use crate::tree::Tree;
 use bevy::prelude::*;
 use rand::prelude::*;
-use crate::tree::Tree;
-use crate::constants::ui::{CUBE_PIECE_SIZE, DEFAULT_ROTATE_SPEED, CAMERA_ZOOM_SPEED};
 
 #[derive(Event, Default)]
 pub struct ScrambleEvent;
@@ -62,12 +62,24 @@ pub fn handle_scramble(
     for _ in events.read() {
         let mut rng = thread_rng();
         let moves: [crate::moves::Move; 18] = [
-            crate::moves::U, crate::moves::UP, crate::moves::U2,
-            crate::moves::R, crate::moves::RP, crate::moves::R2,
-            crate::moves::F, crate::moves::FP, crate::moves::F2,
-            crate::moves::D, crate::moves::DP, crate::moves::D2,
-            crate::moves::L, crate::moves::LP, crate::moves::L2,
-            crate::moves::B, crate::moves::BP, crate::moves::B2,
+            crate::moves::U,
+            crate::moves::UP,
+            crate::moves::U2,
+            crate::moves::R,
+            crate::moves::RP,
+            crate::moves::R2,
+            crate::moves::F,
+            crate::moves::FP,
+            crate::moves::F2,
+            crate::moves::D,
+            crate::moves::DP,
+            crate::moves::D2,
+            crate::moves::L,
+            crate::moves::LP,
+            crate::moves::L2,
+            crate::moves::B,
+            crate::moves::BP,
+            crate::moves::B2,
         ];
         for _ in 0..20 {
             let mv = moves[rng.gen_range(0..moves.len())];

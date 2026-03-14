@@ -1,14 +1,21 @@
-pub mod mesh;
 pub mod colors;
 pub mod events;
+pub mod mesh;
 
+use crate::constants::ui::CUBE_PIECE_SPACING;
 use bevy::prelude::*;
 use bevy_egui::{egui, EguiContexts};
-use events::{ScrambleEvent, ResetEvent, SolveEvent, CubeState, SolverTree, CubeSettings};
-use crate::constants::ui::CUBE_PIECE_SPACING;
+use events::{CubeSettings, CubeState, ResetEvent, ScrambleEvent, SolveEvent, SolverTree};
 
 #[derive(Component)]
 pub struct CubeRoot;
+
+#[derive(Component)]
+pub struct CubePieceCoord {
+    pub x: i8,
+    pub y: i8,
+    pub z: i8,
+}
 
 pub fn game_ui(
     mut egui_context: EguiContexts,
@@ -30,7 +37,6 @@ pub fn game_ui(
                 ));
                 ui.end_row();
 
-
                 if ui
                     .add_sized([100.0, 30.0], egui::Button::new("Scramble"))
                     .clicked()
@@ -45,12 +51,12 @@ pub fn game_ui(
                     reset_event.send_default();
                 }
 
-				if ui
-					.add_sized([100.0, 30.0], egui::Button::new("Solve"))
-					.clicked()
-				{
-					solve_event.send_default();
-				}
+                if ui
+                    .add_sized([100.0, 30.0], egui::Button::new("Solve"))
+                    .clicked()
+                {
+                    solve_event.send_default();
+                }
                 ui.end_row();
             });
     });
@@ -112,6 +118,11 @@ fn setup(
                     parent.spawn((
                         Mesh3d(cube_mesh),
                         MeshMaterial3d(cube_mat.clone()),
+                        CubePieceCoord {
+                            x: x as i8,
+                            y: y as i8,
+                            z: z as i8,
+                        },
                         Transform::from_xyz(
                             x as f32 * spacing,
                             y as f32 * spacing,
@@ -121,6 +132,20 @@ fn setup(
                     ));
                 });
             }
+        }
+    }
+}
+
+fn update_cube_colors(
+    cube_state: Res<events::CubeState>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    query: Query<(&Mesh3d, &CubePieceCoord)>,
+) {
+    for (mesh_handle, coord) in query.iter() {
+        if let Some(mesh) = meshes.get_mut(&mesh_handle.0) {
+            let colors =
+                colors::get_cube_colors_from_state(coord.x, coord.y, coord.z, &cube_state.0);
+            mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
         }
     }
 }
@@ -140,5 +165,6 @@ pub fn run_gui() {
         .add_systems(Update, events::handle_scramble)
         .add_systems(Update, events::handle_reset)
         .add_systems(Update, events::handle_solve)
+        .add_systems(Update, update_cube_colors)
         .run();
 }

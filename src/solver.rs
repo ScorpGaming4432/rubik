@@ -1,7 +1,9 @@
 // src/solver.rs
 
 use crate::cube::Cube;
-use crate::moves::{parse_scramble, Move, U, UP, U2, R, RP, R2, F, FP, F2, D, DP, D2, L, LP, L2, B, BP, B2};
+use crate::moves::{
+    parse_scramble, Move, B, B2, BP, D, D2, DP, F, F2, FP, L, L2, LP, R, R2, RP, U, U2, UP,
+};
 use crate::tree::Tree;
 use std::collections::HashSet;
 
@@ -38,7 +40,14 @@ fn ida_star(start: Cube, tree: &Tree) -> Option<Vec<Move>> {
     None
 }
 
-fn dfs(current: &Cube, goal: &Cube, depth: usize, visited: &mut HashSet<Cube>, tree: &Tree, path: &mut Vec<Move>) -> Option<Vec<Move>> {
+fn dfs(
+    current: &Cube,
+    goal: &Cube,
+    depth: usize,
+    visited: &mut HashSet<Cube>,
+    tree: &Tree,
+    path: &mut Vec<Move>,
+) -> Option<Vec<Move>> {
     if *current == *goal {
         return Some(path.clone());
     }
@@ -54,7 +63,9 @@ fn dfs(current: &Cube, goal: &Cube, depth: usize, visited: &mut HashSet<Cube>, t
 
     visited.insert(*current);
 
-    let moves = [U, UP, U2, R, RP, R2, F, FP, F2, D, DP, D2, L, LP, L2, B, BP, B2];
+    let moves = [
+        U, UP, U2, R, RP, R2, F, FP, F2, D, DP, D2, L, LP, L2, B, BP, B2,
+    ];
 
     for &mv in &moves {
         if !is_valid_next_move(mv, path) {

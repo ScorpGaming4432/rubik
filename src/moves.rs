@@ -10,9 +10,9 @@
 pub struct Move(pub u8);
 
 // --- Rotation bits (top 2 bits) ---
-const ROT_CW: u8 = 0b00 << 6;  // 0x00
+const ROT_CW: u8 = 0b00 << 6; // 0x00
 const ROT_CCW: u8 = 0b01 << 6; // 0x40
-const ROT_HT: u8 = 0b10 << 6;  // 0x80
+const ROT_HT: u8 = 0b10 << 6; // 0x80
 
 // --- Face bits (lower 6 bits) ---
 const FACE_U: u8 = 0b000001; // Up
@@ -60,7 +60,13 @@ impl Move {
     pub fn inverse(self) -> Move {
         // Flip the rotation: CW<->CCW, HT stays
         let rot = self.rotation();
-        let new_rot = if rot == 0 { 1 } else if rot == 1 { 0 } else { 2 };
+        let new_rot = if rot == 0 {
+            1
+        } else if rot == 1 {
+            0
+        } else {
+            2
+        };
         Move((new_rot << 6) | self.face())
     }
 }
@@ -97,7 +103,5 @@ pub fn parse_move(s: &str) -> Option<Move> {
 }
 
 pub fn parse_scramble(s: &str) -> Option<Vec<Move>> {
-    s.split_whitespace()
-        .map(parse_move)
-        .collect()
+    s.split_whitespace().map(parse_move).collect()
 }

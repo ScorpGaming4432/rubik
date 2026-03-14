@@ -1,7 +1,7 @@
-use bevy::prelude::*;
-use bevy::asset::RenderAssetUsages;
-use bevy::render::mesh::{Indices, PrimitiveTopology};
 use crate::ui::colors;
+use bevy::asset::RenderAssetUsages;
+use bevy::prelude::*;
+use bevy::render::mesh::{Indices, PrimitiveTopology};
 
 pub fn make_cube_mesh(x: i32, y: i32, z: i32) -> Mesh {
     let half = 0.45; // Slightly smaller than 0.5 to avoid overlap
@@ -105,18 +105,21 @@ pub fn make_cube_mesh(x: i32, y: i32, z: i32) -> Mesh {
         [1.0, 0.0],
     ];
 
-    let colors = colors::get_cube_colors(x, y, z);
+    let colors = vec![[0.5, 0.5, 0.5, 1.0]; 24]; // Gray
 
     let indices: Vec<u32> = vec![
-        0, 1, 2, 0, 2, 3,       // +X
-        4, 5, 6, 4, 6, 7,       // -X
-        8, 9, 10, 8, 10, 11,    // +Y
+        0, 1, 2, 0, 2, 3, // +X
+        4, 5, 6, 4, 6, 7, // -X
+        8, 9, 10, 8, 10, 11, // +Y
         12, 13, 14, 12, 14, 15, // -Y
         16, 17, 18, 16, 18, 19, // +Z
         20, 21, 22, 20, 22, 23, // -Z
     ];
 
-    let mut mesh = Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::default());
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    );
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
